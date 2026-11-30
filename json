@@ -1,0 +1,7 @@
+{
+  "name": "MyGame",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": { "$path": "src/server" }
+  }
+}
