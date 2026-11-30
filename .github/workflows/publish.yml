@@ -1,0 +1,14 @@
+name: Publish
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: ok-nick/setup-aftman@v0.3.0
+      - run: rojo build -o game.rbxl
+      - run: rbxcloud experience publish -f game.rbxl -p 137222734992406 -u 10777876128 -t published -a ${{ secrets.API_KEY }}
+      
