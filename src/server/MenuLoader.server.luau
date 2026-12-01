@@ -1,4 +1,4 @@
-local Players = game:GetService("Players")
+al Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local remote = Instance.new("RemoteEvent")
