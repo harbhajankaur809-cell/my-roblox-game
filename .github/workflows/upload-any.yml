@@ -1,0 +1,29 @@
+name: Upload any model
+on:
+  workflow_dispatch:
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - run: sudo apt-get update && sudo apt-get install -y blender
+      - name: Convert
+        run: |
+          GLB=$(find . -name "*.glb" -not -path "./.git/*" | head -n 1)
+          echo "Using $GLB"
+          blender -b -P tools/convert.py -- "$GLB" model.fbx
+      - name: Upload to Roblox
+        env:
+          ASSET_KEY: ${{ secrets.ASSET_KEY }}
+        run: |
+          RESP=$(curl -s -X POST https://apis.roblox.com/assets/v1/assets \
+            -H "x-api-key: $ASSET_KEY" \
+            -F 'request={"assetType":"Model","displayName":"My Model","description":"My model","creationContext":{"creator":{"userId":"8401616594"}}}' \
+            -F "fileContent=@model.fbx;type=model/fbx")
+          echo "$RESP"
+          OP=$(echo "$RESP" | jq -r .path)
+          for i in 1 2 3 4 5 6; do
+            sleep 5
+            curl -s -H "x-api-key: $ASSET_KEY" "https://apis.roblox.com/assets/v1/$OP"
+            echo
+          done
